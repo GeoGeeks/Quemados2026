@@ -1,0 +1,65 @@
+name: Actualizar y publicar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:            # El INS publica hacia las 6 p. m. Horas de Colombia: 6:23 p. m., 8:23 p. m. y 7:23 a. m.
+    - cron: "23 23 * 12,1 *"
+    - cron: "23 1 * 12,1 *"
+    - cron: "23 12 * 12,1 *"
+concurrency:
+  group: sitio
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  cifras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      pages: ${{ steps.pages.outputs.activo }}
+      ins: ${{ steps.ins.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Traer las cifras del INS
+        id: ins
+        continue-on-error: true     # si falla, se publica con las últimas cifras buenas
+        run: for i in 1 2 3; do python datos/actualizar.py && exit 0; sleep 45; done; exit 1
+      - name: Armar las páginas
+        run: python datos/construir.py
+      - name: Guardar las cifras nuevas
+        if: steps.ins.outcome == 'success'
+        run: |
+          python datos/cambio.py || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/comun/datos.json datos/puntos.json
+          git commit -m "Cifras del INS: $(python datos/cambio.py --titulo)"
+          git push
+      - name: Ver si Pages está activo
+        id: pages
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: echo "activo=$(gh api repos/$GITHUB_REPOSITORY --jq .has_pages)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+  publicar:
+    needs: cifras
+    if: needs.cifras.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+  aviso:
+    needs: [cifras, publicar]
+    if: always() && needs.cifras.outputs.ins == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::error::No se pudieron traer las cifras del INS. El sitio sigue con las anteriores." && exit 1
