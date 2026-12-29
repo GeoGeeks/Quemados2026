@@ -6,7 +6,7 @@ El sitio son archivos estáticos. El servidor hace dos cosas: publica una carpet
 
 | Qué | Detalle |
 |---|---|
-| Servidor web | IIS, nginx o Apache, con **HTTPS** (sin él no funciona «Compartir») |
+| Servidor web | Windows con IIS y **HTTPS** (sin él no funciona «Compartir») |
 | Python | 3.9 o posterior, sin paquetes adicionales. Trae las cifras y publica |
 | Salida a internet del servidor | `wabi-south-central-us-api.analysis.windows.net` (INS), puerto 443. Si aparece un municipio nuevo, también `gis.audubon.org`; sin él, el punto queda en el centro de su departamento |
 | Salida de quien visita | `js.arcgis.com`, `static.arcgis.com`, `services.arcgisonline.com` |
@@ -76,20 +76,6 @@ Register-ScheduledTask -TaskName "Quemados - cifras INS" -Action $accion -Trigge
 
 La cuenta de la tarea necesita leer el repositorio y Python, y escribir en `sitio\comun` y en `repo\servidor\registro`. Instale Python «para todos los usuarios»; si no, defina la ruta completa en `PYTHON`. La tarea no reinicia el servicio ni IIS.
 
-## Instalar en Linux con nginx
-
-```
-sudo git clone https://github.com/GeoGeeks/Quemados2026.git /opt/quemados-repo
-sudo python3 /opt/quemados-repo/servidor/publicar.py --sitio /var/www/quemados
-sudo python3 /opt/quemados-repo/servidor/tarea.py --sitio /var/www/quemados --siempre
-```
-
-La configuración de ejemplo está en `servidor/nginx.conf`. Para la tarea, con `sudo crontab -e` (hora de Colombia):
-
-```
-23 7,18,20 * * * /usr/bin/python3 /opt/quemados-repo/servidor/tarea.py --sitio /var/www/quemados
-```
-
 Fuera de diciembre y enero la tarea termina sin consultar.
 
 ## Comprobar
@@ -106,7 +92,7 @@ Compara cada archivo con el publicado. No basta con ver un código 200: algunos 
 
 ## Publicar cambios y volver atrás
 
-En Windows, `git pull` y otra vez `servidor\desplegar.cmd`, con `puerto` si usa la forma B. En Linux, `git pull` y `python3 servidor/publicar.py --sitio RUTA_DEL_SITIO`; agregue `--direccion` si la usa.
+En Windows, `git pull` y otra vez `servidor\desplegar.cmd`, con `puerto` si usa la forma B.
 
 Las cifras del servidor se conservan si son más nuevas. Para volver a una versión anterior, `git checkout` del commit bueno y publicar otra vez; luego `git switch main`.
 

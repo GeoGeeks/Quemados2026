@@ -82,7 +82,7 @@ Las cifras de animales, las historias y las recomendaciones no se actualizan sol
 
 ## Servidor propio
 
-En Windows se corre un solo script, `servidor/desplegar.cmd`, y se programa `servidor/actualizar-cifras.cmd`. También hay instrucciones para Linux. La instalación completa, la vuelta atrás y las fallas están en [`servidor/LEEME.md`](servidor/LEEME.md).
+En Windows se corre un solo script, `servidor/desplegar.cmd`, y se programa `servidor/actualizar-cifras.cmd`. La instalación completa, la vuelta atrás y las fallas están en [`servidor/LEEME.md`](servidor/LEEME.md).
 
 ## Editar
 

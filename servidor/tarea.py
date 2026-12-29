@@ -3,7 +3,7 @@
 Uso: python3 servidor/tarea.py --sitio RUTA_DE_LA_CARPETA_PUBLICADA
 Reintenta tres veces, no corre dos veces a la vez y escribe servidor/registro/tarea.log.
 Sale con 0 si todo fue bien (o si no es temporada) y con 1 si falló: el sitio sigue con las cifras anteriores.
-Solo biblioteca estándar, Python 3.9 o posterior, Windows o Linux.
+Solo biblioteca estándar, Python 3.9 o posterior.
 """
 import argparse, datetime as dt, json, logging, logging.handlers, os, subprocess, sys, time
 from pathlib import Path
