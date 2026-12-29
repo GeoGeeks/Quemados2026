@@ -30,4 +30,4 @@ python3 -m http.server 8000 --directory web
 
 ## Créditos
 
-Personas: [INS](https://portalsivigila.ins.gov.co/Paginas/datos.aspx?cod=357), datos preliminares. Límites: DANE, Marco Geoestadístico Nacional 2021. Mapa: ArcGIS Maps SDK for JavaScript. Letra: Figtree, licencia OFL. Imágenes hechas con inteligencia artificial. Las demás fuentes están en la página «Acerca».
+Personas: [INS](https://portalsivigila.ins.gov.co/Paginas/datos.aspx?cod=357), datos preliminares. Límites: DANE, Marco Geoestadístico Nacional 2021. Mapa: ArcGIS Maps SDK for JavaScript. Letra: Avenir Next, enlazada desde la CDN de Esri (no copiar los archivos al repositorio); de respaldo, Figtree, licencia OFL. Imágenes hechas con inteligencia artificial. Las demás fuentes están en la página «Acerca».

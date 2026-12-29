@@ -1,6 +1,6 @@
 // Encabezado, cifras y compartir: lo común a las seis páginas.
-export * from './comun/comun.js?v=1798045716';
-import { V, llena, comparte } from './comun/comun.js?v=1798045716';
+export * from './comun/comun.js?v=1798561177';
+import { V, llena, comparte } from './comun/comun.js?v=1798561177';
 llena();
 const b = document.getElementById('menu'), n = document.getElementById('nav');
 const abre = s => { b.setAttribute('aria-expanded', s); document.body.classList.toggle('abierto', s); };

@@ -1,4 +1,4 @@
-import { D, V, f, fecha, pais, top, comparte } from './base.js?v=1798045716';
+import { D, V, f, fecha, pais, top, comparte } from './base.js?v=1798561177';
 document.getElementById('comparte').onclick = e => comparte('Diciembre en cenizas', `${V.total} casos de lesiones por pólvora en Colombia, según el INS, con corte del ${V.corte}.`, e.currentTarget);
 if (!D.dias.some(d => d[1] === null)) { const t = document.querySelector('#falta .t'); t.querySelector('h2').innerHTML = `Del 1 de diciembre<br><em>al ${V.corte}</em>`; t.querySelector('p').innerHTML = `El INS registró <b>${V.total}</b> casos. En la temporada pasada, a la misma fecha, fueron <b>${V.antHoy}</b>.`; }
 const cv = document.getElementById('c'), x = cv.getContext('2d'), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -52,7 +52,7 @@ const suave = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 function meta() { const y = scrollY + innerHeight / 2; let i = 0; while (i < centros.length - 1 && y > centros[i + 1]) i++; if (i === centros.length - 1 || y <= centros[0]) return y <= centros[0] ? 0 : i; return i + suave(((y - centros[i]) / (centros[i + 1] - centros[i]) - .28) / .44); }
 let pos = 0, antes = 0;
 const cerca = i => Math.max(0, 1 - Math.abs(pos - i) * 2.6);
-function rotulo(t, X, Y, al, peso = 500, tam = 14, alinea = 'center', color = '247,241,234') { x.font = `${peso} ${tam}px Figtree`; x.textAlign = alinea; x.fillStyle = `rgba(${color},${al})`; x.fillText(t, X, Y); }
+function rotulo(t, X, Y, al, peso = 500, tam = 14, alinea = 'center', color = '247,241,234') { x.font = `${peso} ${tam}px 'Avenir Next', Figtree, sans-serif`; x.textAlign = alinea; x.fillStyle = `rgba(${color},${al})`; x.fillText(t, X, Y); }
 function pinta(t) {
   const dt = Math.min(60, t - antes); antes = t; const z = meta(); pos = quieto ? Math.round(z) : pos + (z - pos) * (1 - Math.exp(-dt / 110)); if (Math.abs(z - pos) < .0005) pos = z;
   txt.forEach((e, i) => { const o = i === 0 && scrollY < 5 ? 1 : Math.max(0, Math.min(1, 1.75 - Math.abs(pos - i) * 4)); e.style.opacity = o; e.style.visibility = o < .02 ? 'hidden' : ''; });

@@ -26,7 +26,7 @@ def fu(*ks, nota=""): return f'<p class="fu">Fuente{"s" if len(ks) > 1 else ""}:
 NAV = [("cifras", "Cifras"), ("historias", "Historias"), ("impacto", "Impacto"), ("prevencion", "Qué hacer"), ("acerca", "Acerca")]
 
 INICIO = f'''<canvas id="c" aria-hidden="true"></canvas><main id="main">
-<section class="p portada" data-e="inicio"><img src="img/portada.jpg" alt="" fetchpriority="high"><div class="t"><h1>¿Cuánto cuesta<br>iluminar<br><em>el cielo?</em></h1><p>Entre el 1 de diciembre y el {v("corte")}, el Instituto Nacional de Salud registró <b data-v="total"></b> casos de lesiones por pólvora. Aquí, cada brasa es un caso.</p><p class="baja">Baje para verlos</p></div></section>
+<section class="p portada" data-e="inicio"><img src="img/portada.jpg" alt="" fetchpriority="high"><div class="t"><h1>Diciembre<br>en <em>cenizas</em></h1><p>Entre el 1 de diciembre y el {v("corte")}, el Instituto Nacional de Salud registró <b data-v="total"></b> casos de lesiones por pólvora. Aquí, cada brasa es un caso.</p><p class="baja">Baje para verlos</p></div></section>
 <section class="p" data-e="mapa"><div class="t"><h2>En {v("nmun")} municipios</h2><p>{v("top1")}. {v("top2")}. {v("top3")}. En {v("unos")} municipios hay un solo caso.</p><p><a class="ir" href="cifras.html">Buscar mi municipio</a></p></div></section>
 <section class="p arriba" data-e="dias"><div class="t"><h2>Dos días suman <em data-v="velitas"></em></h2><p>{v("d7")} casos el 7 de diciembre, Noche de las Velitas, y {v("d8")} el 8. Son el {v("velitasP")} del total.</p></div></section>
 <section class="p" data-e="edades"><div class="t"><h2><span class="n" data-v="menores"></span>menores de 18 años</h2><p>{v("alcM")} estaban en compañía de un adulto bajo efecto del alcohol.</p><p class="oculto" id="tedades"></p></div></section>
@@ -105,7 +105,7 @@ for k, (t, d, cuerpo, js, sig) in T.items():
     sigue = f'<div class="sigue"><a href="{sig}.html"><small>Siguiente</small><span>{dict(NAV)[sig]}</span></a></div>' if sig else ""
     titulo = t if k == "index" else f"{t} · Diciembre en cenizas"
     html = f'''<!DOCTYPE html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0908"><title>{titulo}</title><meta name="description" content="{d}"><meta property="og:title" content="{titulo}"><meta property="og:description" content="{d}"><meta property="og:image" content="https://geogeeks.github.io/Quemados2026/img/portada.jpg"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0908'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff6a3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fuentes/fuentes.css">{arc}<link rel="stylesheet" href="sitio.css?v={Q}"></head><body class="{k}">
+<link rel="stylesheet" href="fuentes/fuentes.css?v={Q}">{arc}<link rel="stylesheet" href="sitio.css?v={Q}"></head><body class="{k}">
 <a class="salta" href="#main">Saltar al contenido</a><header class="top"><a class="marca" href="index.html">Diciembre<br>en cenizas</a><button id="menu" aria-expanded="false" aria-controls="nav">Menú</button><nav id="nav" aria-label="Principal">{nav}</nav></header>
 {cuerpo}
 {sigue}<footer class="pie"><p>Personas: datos preliminares del INS, corte del {v("corte")}. Animales, historias y recomendaciones: <a href="acerca.html">otras fuentes</a>. Imágenes hechas con IA.</p><p>Esri Colombia y GeoGeeks</p></footer>

@@ -1,4 +1,4 @@
-import { D, V, f, fecha, pct, pais, tablaDias, comparte, manana } from './base.js?v=1798045716';
+import { D, V, f, fecha, pct, pais, tablaDias, comparte, manana } from './base.js?v=1798561177';
 const $ = i => document.getElementById(i), esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 $('tabla').innerHTML = tablaDias();
 const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, '');

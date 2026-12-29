@@ -1,5 +1,5 @@
 // Historias, Impacto, Qué hacer y Acerca.
-import { D, V, f, pct } from './base.js?v=1798045716';
+import { D, V, f, pct } from './base.js?v=1798561177';
 const $ = i => document.getElementById(i);
 const puntos = gs => gs.map(([n, c]) => `<i class="${c}"></i>`.repeat(n)).join('');
 if ($('alcohol')) $('alcohol').innerHTML = puntos([[D.menoresConAdultoAlcohol, 'a'], [D.menores - D.menoresConAdultoAlcohol, 'b']]);
