@@ -1,15 +1,18 @@
 """Rehace web/comun/datos.json con el tablero público del INS. El sitio lee solo ese archivo.
 
-Uso: python3 actualizar.py        (solo biblioteca estándar; no usa credenciales ni toca ArcGIS)
+Uso: python3 actualizar.py [--salida RUTA]     (solo biblioteca estándar; no usa credenciales ni toca ArcGIS)
+Con --salida escribe en esa ruta y no toca nada del repositorio: así lo usa servidor/tarea.py.
 Si algo no cuadra se detiene y conserva el archivo anterior.
 """
-import datetime as dt, json, sys
+import argparse, datetime as dt, json, sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 import geometria, ins_fuente as f   # noqa: E402
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # en Windows la consola no es UTF-8
+_a = argparse.ArgumentParser(); _a.add_argument("--salida", type=Path); SALIDA = _a.parse_args().salida
 
 ACTUAL, ANTERIOR, MINIMO_FECHAS = "2026-2027", "2025-2026", 10   # con menos de 10 casos no se publican fechas
 q = f.Consultor(ACTUAL)
@@ -58,14 +61,14 @@ serie = lambda ms: Counter({k: n for k, n in sum((Counter(m) for m in ms), Count
 hasta = lambda m: sum(n for d, n in m.items() if d <= mismo)
 
 cache = AQUI / "puntos.json"
-pts = json.loads(cache.read_text()) if cache.exists() else {}
+pts = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
 faltan = sorted((set(ma) | set(mb)) - set(pts))
 if faltan:
     g, sin = geometria.obtener(faltan)
     for c, v in g.items():
         x, y = geometria.punto_interior(v["rings"]); pts[c] = [v["municipio"], v["departamento"], round(x, 4), round(y, 4)]
     if sin: print("sin ubicación:", sin)
-    cache.write_text(json.dumps(pts, ensure_ascii=False))
+    if not SALIDA: cache.write_text(json.dumps(pts, ensure_ascii=False), encoding="utf-8")
 for m in [*ca["municipios"], *cb["municipios"]]:   # municipio sin geometría: punto medio de su departamento, sin guardarlo
     c = m["divipola"]; h = [p for k, p in pts.items() if k[:2] == c[:2]]
     if c not in pts and h: pts[c] = [m["municipio"], h[0][1], round(sum(p[2] for p in h) / len(h), 4), round(sum(p[3] for p in h) / len(h), 4)]; print("ubicación aproximada:", c, m["municipio"])
@@ -112,6 +115,6 @@ out = {"boletin": str(boletin), "corte": corte, "hora": str(hora)[11:16], "consu
        "menoresConAdultoAlcohol": uno("alcm"), "adultosAlcohol": uno("alca"), "antTotal": cb["total_nacional"], "antExterior": db["total_exterior"],
        "antHoy": sum(x[2] for x in dias_eje if x[1] is not None), "fosforo": {"casos": sum(x[-1] for x in t["fos"]), "muertes": [x[:3] for x in t["fos"] if x[3] == "Muerto"]}, "dias": dias_eje, "deps": deps, "munis": muni}
 assert all("dias" not in m or m["n"] >= MINIMO_FECHAS for m in [*muni.values(), *deps.values()])
-destino = AQUI.parent / "web" / "comun" / "datos.json"
-tmp = destino.with_suffix(".tmp"); tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"))); tmp.replace(destino)
+destino = SALIDA or AQUI.parent / "web" / "comun" / "datos.json"
+tmp = destino.with_suffix(".tmp"); tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); tmp.replace(destino)
 print({k: v for k, v in out.items() if k not in ("dias", "deps", "munis")})

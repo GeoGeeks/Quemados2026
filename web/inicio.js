@@ -1,4 +1,4 @@
-import { D, V, f, fecha, pais, top, comparte } from './base.js?v=1798561177';
+import { D, V, f, fecha, pais, top, comparte } from './base.js?v=1798561422';
 document.getElementById('comparte').onclick = e => comparte('Diciembre en cenizas', `${V.total} casos de lesiones por pólvora en Colombia, según el INS, con corte del ${V.corte}.`, e.currentTarget);
 if (!D.dias.some(d => d[1] === null)) { const t = document.querySelector('#falta .t'); t.querySelector('h2').innerHTML = `Del 1 de diciembre<br><em>al ${V.corte}</em>`; t.querySelector('p').innerHTML = `El INS registró <b>${V.total}</b> casos. En la temporada pasada, a la misma fecha, fueron <b>${V.antHoy}</b>.`; }
 const cv = document.getElementById('c'), x = cv.getContext('2d'), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;

@@ -1,4 +1,4 @@
-import { D, V, f, fecha, pct, pais, tablaDias, comparte, manana } from './base.js?v=1798561177';
+import { D, V, f, fecha, pct, pais, tablaDias, comparte, manana } from './base.js?v=1798561422';
 const $ = i => document.getElementById(i), esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 $('tabla').innerHTML = tablaDias();
 const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, '');
@@ -37,7 +37,13 @@ function serie() {
   const rec = (x, n, cl) => n ? `<path d="M${x - an / 2},${h - b}v${-Math.max(0, y(n) - 3)}q0,-3 3,-3h${an - 6}q3,0 3,3v${Math.max(0, y(n) - 3)}z" ${cl}/>` : '';
   const marca = md => ['12-01', '12-08', '12-24', '01-01', '01-16'].includes(md) || (sel.cod && +md.slice(3) % 7 === 1) || (sel.cod && md === D.corte.slice(5));
   let s = `<svg role="img" aria-label="Casos por día. La tabla completa del país está al final de la página.">`;
-  if (!sel.cod && manana) { const i = D.dias.findIndex(d => d[0] === manana), x0 = i * cw; s += `<rect x="${x0}" y="0" width="${w - x0}" height="${h - b}" fill="#1f1815"/><text x="${x0 + 10}" y="18" style="fill:#f7f1ea;font-weight:600">${w > 800 ? 'Todavía sin datos' : ''}</text>${w > 800 ? `<text x="${x0 + 10}" y="36">En la temporada pasada,</text><text x="${x0 + 10}" y="53">estos días sumaron ${V.falta}</text>` : ''}`; }
+  if (!sel.cod && manana) {
+    const i = D.dias.findIndex(d => d[0] === manana), x0 = i * cw; s += `<rect x="${x0}" y="0" width="${w - x0}" height="${h - b}" fill="#1f1815"/>`;
+    // El aviso va en el primer hueco donde no tape una barra ni su cifra; si no hay, no se pone.
+    const an2 = 172, alto = 60, choca = X => dat.some((d, k) => { const m = Math.max(d[1] ?? 0, d[2] ?? 0), c = cw * (k + .5); return c + 16 > X && c - 16 < X + an2 && h - b - y(m) - (m === mx ? 20 : 0) < alto; });
+    let X = Math.min(x0 + 10, w - an2); while (X <= w - an2 && choca(X)) X += 4;
+    if (w > 800 && X <= w - an2) s += `<text x="${X}" y="18" style="fill:#f7f1ea;font-weight:600">Todavía sin datos</text><text x="${X}" y="36">En la temporada pasada,</text><text x="${X}" y="53">estos días sumaron ${V.falta}</text>`;
+  }
   dat.forEach((d, i) => { const x = cw * (i + .5), md = d[0].slice(5); s += rec(x, d[2], 'fill="none" stroke="#a08f86" stroke-width="1.3"') + rec(x, d[1], 'fill="#ff6a3d" fill-opacity=".92"'); if (marca(md)) s += `<text x="${x}" y="${h - 6}" text-anchor="${i === 0 ? 'start' : i === dat.length - 1 ? 'end' : 'middle'}" ${i === 0 ? `dx="${-an / 2}"` : ''}>${+md.slice(3)} ${md[0] === '0' ? 'ene' : 'dic'}</text>`; if (Math.max(d[1] ?? 0, d[2] ?? 0) === mx) s += `<text x="${x}" y="${h - b - y(mx) - 6}" text-anchor="middle" style="fill:#f7f1ea;font-weight:600">${f(mx)}</text>`; });
   g.innerHTML = s + `<line x1="0" x2="${w}" y1="${h - b + .5}" y2="${h - b + .5}" stroke="#5a463d"/></svg>`;
   const glo = document.createElement('div'); glo.className = 'glo'; glo.hidden = true; g.append(glo);

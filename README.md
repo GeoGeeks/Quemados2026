@@ -11,6 +11,10 @@ Si el INS no responde o algo no suma, el sitio conserva las últimas cifras buen
 
 Las cifras de animales, las historias y las recomendaciones no se actualizan solas: están en `datos/construir.py`, con su fuente y su fecha.
 
+## Servidor propio
+
+Instalación, tarea programada, vuelta atrás y fallas: [`servidor/LEEME.md`](servidor/LEEME.md).
+
 ## Editar
 
 | Qué | Dónde |
