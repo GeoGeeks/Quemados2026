@@ -53,7 +53,7 @@ corte = f.fecha_utc(int(fecha)).isoformat()
 print("boletín", boletin, corte, hora, "| hospital", t["hos"], "| final", t["fin"], "| alcohol", t["alcm"], t["alca"])
 
 ma, mb = da["municipios"], db["municipios"]
-mismo = str(int(corte[:4]) - (1 if corte[5:7] == "12" else 0)) + corte[4:]
+mismo = str(int(corte[:4]) - 1) + corte[4:]   # la misma fecha, un año antes (también en enero)
 serie = lambda ms: Counter({k: n for k, n in sum((Counter(m) for m in ms), Counter()).items()})
 hasta = lambda m: sum(n for d, n in m.items() if d <= mismo)
 
