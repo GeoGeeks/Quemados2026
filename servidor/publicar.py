@@ -1,10 +1,11 @@
 """Copia web/ a la carpeta que publica el servidor.
 
-Uso: python3 servidor/publicar.py --sitio RUTA [--iis]
+Uso: python3 servidor/publicar.py --sitio RUTA [--iis] [--direccion URL]
 Conserva las cifras del servidor si son más nuevas que las del repositorio. No borra nada: avisa si sobran archivos.
-Con --iis copia también web.config. Se niega a escribir en una carpeta con contenido que no sea este sitio.
+Con --iis copia también web.config. Con --direccion, la imagen al compartir usa esa dirección pública.
+Se niega a escribir en una carpeta con contenido que no sea este sitio.
 """
-import argparse, json, shutil, sys
+import argparse, json, re, shutil, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -15,7 +16,9 @@ if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", 
 a = argparse.ArgumentParser(description="Publica el sitio en una carpeta del servidor.")
 a.add_argument("--sitio", type=Path, required=True, help="carpeta que publica el servidor web")
 a.add_argument("--iis", action="store_true", help="copia también web.config")
+a.add_argument("--direccion", help="dirección pública del sitio, por ejemplo https://servidor/quemados/")
 o = a.parse_args()
+if o.direccion and not o.direccion.startswith(("https://", "http://")): a.error("--direccion debe empezar por https://")
 sitio = o.sitio.resolve()
 
 if sitio == RAIZ or RAIZ in sitio.parents or sitio in RAIZ.parents:
@@ -38,7 +41,12 @@ pares = [(WEB / r, sitio / r) for r in sorted(archivos, key=lambda r: (r.suffix 
 if o.iis: pares.insert(0, (RAIZ / "servidor" / "web.config", sitio / "web.config"))
 for de, a_ in pares:
     a_.parent.mkdir(parents=True, exist_ok=True)
-    tmp = a_.with_name(a_.name + ".tmp"); shutil.copyfile(de, tmp); tmp.replace(a_)
+    tmp = a_.with_name(a_.name + ".tmp"); shutil.copyfile(de, tmp)
+    if o.direccion and de.suffix == ".html":
+        t, n = re.subn(r'(property="og:image" content=")[^"]*?(img/)', lambda m: m[1] + o.direccion.rstrip("/") + "/" + m[2], de.read_text(encoding="utf-8"))
+        if n != 1: sys.exit(f"{de.name}: no se encontró la imagen para compartir")
+        tmp.write_bytes(t.encode("utf-8"))
+    tmp.replace(a_)
 print(f"{len(pares)} archivos publicados en {sitio}")
 sobran = sorted(str(p.relative_to(sitio)) for p in sitio.rglob("*") if p.is_file() and not (WEB / p.relative_to(sitio)).exists() and p != sitio / "web.config")
 if sobran: print("Ya no son del sitio; bórrelos si quiere:", ", ".join(sobran))

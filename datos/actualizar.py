@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))   # el Python portátil de Windows no busca junto al script
 import geometria, ins_fuente as f   # noqa: E402
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # en Windows la consola no es UTF-8
 _a = argparse.ArgumentParser(); _a.add_argument("--salida", type=Path); SALIDA = _a.parse_args().salida
