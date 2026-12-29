@@ -43,13 +43,13 @@ set "DIRECCION=https://servidor.ejemplo.co/quemados/"
 
 `DIRECCION` es la dirección pública. Solo la usa la imagen que sale al compartir el enlace.
 
-### 3. Publicar y traer las cifras
+### 3. Correr el script
 
-En una consola como administrador:
+Un solo script, en una consola como administrador. Publica el sitio, trae las cifras y, con la opción `puerto`, instala el servicio:
 
 ```
-repo\servidor\publicar.cmd
-repo\servidor\actualizar-cifras.cmd --siempre
+repo\servidor\desplegar.cmd            forma A
+repo\servidor\desplegar.cmd puerto     forma B
 ```
 
 ### 4A. Carpeta en IIS
@@ -58,7 +58,7 @@ En el Administrador de IIS, agregue una aplicación (por ejemplo `quemados`) que
 
 ### 4B. Servicio en un puerto
 
-1. Corra `repo\servidor\instalar-servicio.cmd` una sola vez. Instala el servicio `QuemadosWeb` en `127.0.0.1:3050` y comprueba que responda.
+1. El script ya dejó el servicio `QuemadosWeb` en `127.0.0.1:3050`.
 2. Cree una carpeta **distinta** del sitio, por ejemplo `C:\inetpub\quemados\iis`, y copie ahí `repo\servidor\web-puerto.config` con el nombre `web.config`.
 3. En IIS, apunte la aplicación a esa carpeta. Si cambió el puerto, cámbielo también en ese `web.config`.
 
@@ -106,9 +106,9 @@ Compara cada archivo con el publicado. No basta con ver un código 200: algunos 
 
 ## Publicar cambios y volver atrás
 
-En Windows, `git pull` y luego `servidor\publicar.cmd`. En Linux, `git pull` y `python3 servidor/publicar.py --sitio RUTA_DEL_SITIO`; agregue `--direccion` si la usa.
+En Windows, `git pull` y otra vez `servidor\desplegar.cmd`, con `puerto` si usa la forma B. En Linux, `git pull` y `python3 servidor/publicar.py --sitio RUTA_DEL_SITIO`; agregue `--direccion` si la usa.
 
-Las cifras del servidor se conservan si son más nuevas. Con la forma B solo hay que reiniciar el servicio si cambió `servidor.mjs`. Para volver a una versión anterior, `git checkout` del commit bueno y publicar otra vez; luego `git switch main`.
+Las cifras del servidor se conservan si son más nuevas. Para volver a una versión anterior, `git checkout` del commit bueno y publicar otra vez; luego `git switch main`.
 
 ## Si algo falla
 
