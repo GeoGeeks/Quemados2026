@@ -66,17 +66,38 @@ Para probarlo sin instalar nada: `node repo\servidor\servidor.mjs --sitio C:\ine
 
 ### 5. Programar la tarea
 
-La tarea corre `servidor\actualizar-cifras.cmd` tres veces al día. En PowerShell como administrador (horas de Colombia: revise la zona horaria del servidor):
+La tarea corre `servidor\actualizar-cifras.cmd` tres veces al día. En PowerShell como administrador, con las rutas reales (horas de Colombia: revise la zona con `Get-TimeZone`):
 
 ```
-$accion = New-ScheduledTaskAction -Execute "C:\inetpub\quemados\repo\servidor\actualizar-cifras.cmd"
-$horas = "07:23","18:23","20:23" | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }
-Register-ScheduledTask -TaskName "Quemados - cifras INS" -Action $accion -Trigger $horas -User "NT AUTHORITY\NETWORK SERVICE"
+$sitio = "C:\inetpub\quemados\sitio"
+$repo  = "C:\inetpub\quemados\repo"
+
+icacls "$sitio\comun" /grant "*S-1-5-20:(OI)(CI)M"
+icacls "$repo\servidor\registro" /grant "*S-1-5-20:(OI)(CI)M"
+
+$accion  = New-ScheduledTaskAction -Execute "`"$repo\servidor\actualizar-cifras.cmd`""
+$horas   = "07:23","18:23","20:23" | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }
+$cuenta  = New-ScheduledTaskPrincipal -UserId "S-1-5-20" -LogonType ServiceAccount
+$ajustes = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "Quemados - cifras INS" -Action $accion -Trigger $horas -Principal $cuenta -Settings $ajustes
 ```
 
-La cuenta de la tarea necesita leer el repositorio y Python, y escribir en `sitio\comun` y en `repo\servidor\registro`. Instale Python «para todos los usuarios»; si no, defina la ruta completa en `PYTHON`. La tarea no reinicia el servicio ni IIS.
+`S-1-5-20` es la cuenta «Servicio de red», con el mismo código en cualquier idioma de Windows. Necesita leer el repositorio y Python, y escribir en las dos carpetas de `icacls`. La carpeta `registro` aparece al correr el script por primera vez. Instale Python «para todos los usuarios»; si no, defina la ruta completa en `PYTHON`. La tarea no reinicia el servicio ni IIS.
+
+Para probarla (debe salir `0` y una línea nueva de «Cifras al día»):
+
+```
+Start-ScheduledTask -TaskName "Quemados - cifras INS"
+Start-Sleep 60
+(Get-ScheduledTaskInfo -TaskName "Quemados - cifras INS").LastTaskResult
+Get-Content "$repo\servidor\registro\tarea.log" -Tail 3 -Encoding UTF8
+```
 
 Fuera de diciembre y enero la tarea termina sin consultar.
+
+### Si el sitio se copió a mano
+
+Si copiaron el contenido de `web` a una carpeta de IIS sin usar `desplegar.cmd`, la tarea funciona igual. Cree `servidor\local.cmd` con `SITIO` (la carpeta que contiene `index.html`) y `PYTHON`, corra una vez `servidor\actualizar-cifras.cmd` y siga con el paso 5.
 
 ## Comprobar
 
